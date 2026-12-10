@@ -1,8 +1,8 @@
 {
   "$schema": "https://www.desertscapeco.com/data/schemas/agent-analytics-dashboard.schema.json",
-  "version": "2026-08-31",
-  "dateModified": "2026-08-31",
-  "lastVerified": "2026-08-31",
+  "version": "2026-12-10",
+  "dateModified": "2026-12-10",
+  "lastVerified": "2026-12-10",
   "status": "enabled-through-cloudflare-workers-analytics-engine",
   "provenance": {
     "publisher": "DesertScape Co",
@@ -13,7 +13,7 @@
   },
   "privacy": {
     "storesPersonalData": false,
-    "notes": "Durable agent analytics stores event type, service, path, method, normalized crawler family, traffic class, synthetic monitor source, Cloudflare country/colo when available, and tool/resource names. It does not store inquiry body content, names, email addresses, phone numbers, IP addresses, raw user-agent strings, credentials, or secrets."
+    "notes": "Durable agent analytics stores event type, service, path, method, normalized crawler family, traffic class, synthetic monitor source, Cloudflare country/colo when available, tool/resource names, and fixed categories for new website inquiry receipts. It does not store inquiry body content, names, email addresses, phone numbers, IP addresses, raw user-agent strings, credentials, or secrets."
   },
   "dataContract": {
     "blob1": "event",
@@ -27,6 +27,8 @@
     "blob9": "resource_name",
     "blob10": "traffic_class",
     "blob11": "synthetic_source",
+    "blob12": "inquiry_receipt_type",
+    "blob13": "project_stage",
     "double1": "event_count",
     "index1": "event_name"
   },
@@ -50,6 +52,7 @@
     "llms_full_read",
     "agent_card_read",
     "inquiry_prepare",
+    "inquiry_crm_receipt_new",
     "inquiry_submission_accepted",
     "turnstile_rejected"
   ],
