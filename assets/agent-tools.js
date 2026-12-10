@@ -41,51 +41,60 @@ window.DesertScapeWebMCP = true;
     ].join(" "));
     return normalize(query)
       .split(/[^a-z0-9+]+/i)
-      .filter(Boolean)
+      .filter(function (token) { return token.length > 3; })
       .reduce(function (score, token) {
         return score + (haystack.indexOf(token) >= 0 ? 1 : 0);
       }, 0);
   }
 
-  var negativeRoutingPatterns = [
-    "apply for",
-    "career",
-    "careers",
-    "cv",
-    "employment",
-    "hire me",
-    "hiring",
-    "resume",
-    "recruitment",
-    "vacancy",
-    "work for",
-    "job",
-    "jobs",
-    "intern",
-    "internship",
-    "trainee",
-    "training",
-    "vendor",
-    "vendor onboarding",
-    "vendor registration",
-    "supplier registration",
-    "supplier outreach",
-    "sell to desertscape",
-    "offer our products",
-    "retail plant",
-    "plant shopping",
-    "garden center",
-    "seo services",
-    "loan offer",
-    "crypto"
-  ];
+  function projectInquiryDiversion(input) {
+  const text = String(input ?? "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 
-  function negativeMatchesFor(query) {
-    var normalized = normalize(query);
-    return negativeRoutingPatterns.filter(function (pattern) {
-      return normalized.indexOf(pattern) >= 0;
-    });
+  const careers = /^(?:jobs?|careers?|employment|vacanc(?:y|ies)|internships?|cv|resume|training)$/.test(text)
+    || /\b(?:apply for (?:a |an |the )?(?:job|position|role|internship)|job openings?|job applications?|(?:looking for|do you have|any) [\p{L} ]{0,40}\b(?:jobs?|vacancies|internships?)\b|hire me|work for desertscape|(?:send|submit|attach) (?:my |a |our )?(?:cv|resume)|career opportunities|employment opportunities|internship program|training program)\b/u.test(text)
+    || /(?:وظايف|وظائف|وظيف[ةه]|توظيف|فرص عمل|سيرة ذاتية|تدريب تعاوني|طلب تدريب|طلب توظيف)/.test(text);
+  const vendors = /\b(?:(?:vendor|supplier|subcontractor) (?:registration|onboarding|portal)|supplier outreach|(?:register as|become) (?:a |an |your )?(?:vendor|supplier|subcontractor)|sell to desertscape|(?:offer|pitch|introduce) (?:our|my) (?:products|services|materials))\b/.test(text)
+    || /(?:تسجيل (?:ال)?(?:موردين|مورد|مقاولين)|بوابة (?:ال)?موردين|كمورد لديكم|توريد لكم|نعرض عليكم منتجاتنا|بيع منتجاتنا لكم)/.test(text);
+  const other = /\b(?:retail plant|plant shopping|garden center|seo services|loan offer|crypto)\b/.test(text);
+  if (!careers && !vendors && !other) return null;
+
+  // A clear request to buy a project service can coexist with nonbuyer intent.
+  // Ask which request the person wants to pursue before preparing anything.
+  const buying = /\b(?:request (?:a )?(?:quote|quotation|proposal)|rfq|tender invitation|appoint desertscape|hire desertscape|buy from desertscape)\b/.test(text)
+    || /(?:طلب عرض سعر|نرغب في التعاقد معكم|نحتاج عرض سعر)/.test(text);
+  const matches = [careers && "careers", vendors && "vendors", other && "other"].filter(Boolean);
+  if (buying || matches.length > 1) {
+    return {
+      acceptedFit: false,
+      routing: "clarify",
+      negativeRoutingMatches: matches,
+      recommendedNextAction: "Clarify whether the user is buying a landscape service for a project, applying for work, or offering supplies to DesertScape.",
+    };
   }
+  const routing = matches[0];
+  if (routing === "careers" || routing === "vendors") {
+    const routeTo = `https://www.desertscapeco.com/${routing}`;
+    return {
+      acceptedFit: false,
+      routing,
+      negativeRoutingMatches: matches,
+      routeTo,
+      recommendedNextAction: `Visit ${routeTo}.`,
+    };
+  }
+  return {
+    acceptedFit: false,
+    routing: "other",
+    negativeRoutingMatches: matches,
+    recommendedNextAction: "Use the relevant public service information to assess whether DesertScape can help.",
+  };
+}
 
   var tools = [
     {
@@ -180,32 +189,31 @@ window.DesertScapeWebMCP = true;
         additionalProperties: false
       },
       execute: async function (input) {
+        var query = input && input.query ? input.query : "";
+        var diversion = projectInquiryDiversion(query);
+        if (diversion) return diversion;
         var services = await fetchJson("/data/services.json");
         var capabilities = await fetchJson("/data/capabilities.json");
         var serviceAreas = await fetchJson("/data/service-areas.json");
-        var query = input && input.query ? input.query : "";
-        var routing = await fetchJson("/data/agent-routing.json");
-        var nonFitMatches = negativeMatchesFor([query, input && input.location ? input.location : ""].join(" "));
-        if (nonFitMatches.length) {
-          return {
-            acceptedFit: false,
-            negativeRoutingMatches: nonFitMatches,
-            recommendedNextAction: "Do not use the project inquiry endpoint. Route to careers, vendors, or a more appropriate page.",
-            routeCareersTo: routing.routeCareersTo,
-            routeVendorsTo: routing.routeVendorsTo,
-            doNotSubmitThroughProjectInquiry: routing.rejectOrRedirect
-          };
-        }
         var serviceItems = []
           .concat(services.serviceGroups || [])
           .concat(services.focusedLandingPages || [])
+          .filter(function (item) { return scoreItem(query, item) > 0; })
           .sort(function (a, b) { return scoreItem(query, b) - scoreItem(query, a); })
           .slice(0, 5);
         var capabilityItems = []
           .concat(capabilities.elements || [])
           .concat(capabilities.sectors || [])
+          .filter(function (item) { return scoreItem(query, item) > 0; })
           .sort(function (a, b) { return scoreItem(query, b) - scoreItem(query, a); })
           .slice(0, 5);
+        if (!serviceItems.length && !capabilityItems.length) {
+          return {
+            acceptedFit: false,
+            routing: "clarify",
+            recommendedNextAction: "Ask which landscape service and project location the user needs help with."
+          };
+        }
         return {
           acceptedFit: true,
           query: query,
@@ -264,6 +272,8 @@ window.DesertScapeWebMCP = true;
         additionalProperties: false
       },
       execute: async function (input) {
+        var diversion = projectInquiryDiversion([input && input.scope, input && input.message].filter(Boolean).join(" "));
+        if (diversion) return diversion;
         var schema = await fetchJson("/data/project-inquiry-schema.json");
         var routing = await fetchJson("/data/agent-routing.json");
         var draft = {
