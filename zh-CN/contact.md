@@ -19,13 +19,10 @@ generator: "scripts/build-agent-markdown.py"
 
 ![项目查询](https://www.desertscapeco.com/assets/visual-company-trust-riyadh.jpg)
 
-## DesertScape Co
+## 项目查询
 
-Al Khotama Path
-Al Olaya, Riyadh 12313
-Kingdom of Saudi Arabia
-
-### 项目查询
+**乙：**
+[projects@desertscapeco.com](mailto:projects%40desertscapeco.com)
 
 **电话：**
 [+966534112205](tel:+966534112205)
@@ -33,8 +30,11 @@ Kingdom of Saudi Arabia
 **WhatsApp:**
 [+966534112205](https://www.desertscapeco.com/go/whatsapp?source=contact)
 
-**乙：**
-[projects@desertscapeco.com](mailto:projects%40desertscapeco.com)
+### DesertScape Co
+
+Al Khotama Path
+Al Olaya, Riyadh 12313
+Kingdom of Saudi Arabia
 
 问题
 

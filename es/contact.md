@@ -19,13 +19,10 @@ Contacta con DesertScape para proyectos de paisajismo
 
 ![Consultas sobre proyectos](https://www.desertscapeco.com/assets/visual-company-trust-riyadh.jpg)
 
-## DesertScape Co
+## Consultas sobre proyectos
 
-Al Khotama Path
-Al Olaya, Riyadh 12313
-Kingdom of Saudi Arabia
-
-### Consultas sobre proyectos
+**E:**
+[projects@desertscapeco.com](mailto:projects%40desertscapeco.com)
 
 **T:**
 [+966534112205](tel:+966534112205)
@@ -33,8 +30,11 @@ Kingdom of Saudi Arabia
 **WhatsApp:**
 [+966534112205](https://www.desertscapeco.com/go/whatsapp?source=contact)
 
-**E:**
-[projects@desertscapeco.com](mailto:projects%40desertscapeco.com)
+### DesertScape Co
+
+Al Khotama Path
+Al Olaya, Riyadh 12313
+Kingdom of Saudi Arabia
 
 Preguntas
 
