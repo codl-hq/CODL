@@ -21,6 +21,8 @@ A clear service structure for owners, consultants, contractors, government teams
 
 DesertScape can support a focused scope or a complete end to end landscape package, depending on the project stage and client requirements.
 
+[Discuss your landscape project](https://www.desertscapeco.com/contact)
+
 ### Survey and Site Assessment
 
 Site review, measurements, access study, constraints mapping, utilities awareness, soil observations, existing asset inventory, and early delivery notes.
